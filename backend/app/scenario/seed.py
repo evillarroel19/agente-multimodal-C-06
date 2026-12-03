@@ -1,70 +1,95 @@
 
 import random
 
-from app.database.connection import Base, engine, SessionLocal
-from app.database.models import Expense
+from sqlalchemy.orm import Session
 
-CASO_ID = "C-06"
-SEMILLA = 6529
+from app.config import CASO_ID, SEMILLA
+from app.database.models import Expense, ExpensePolicy
 
 
-def initialize_scenario():
-    """Crea las tablas y carga el escenario inicial."""
+def generate_scenario(db: Session):
+    """
+    Crea los datos iniciales de FinGuard AI.
+    La misma semilla produce el mismo escenario.
+    """
 
-    Base.metadata.create_all(bind=engine)
+    # Evitamos duplicar datos si ejecutamos el script nuevamente
+    if db.query(Expense).count() > 0:
+        print("Scenario already exists.")
+        return
+
+    rng = random.Random(SEMILLA)
+
+    print(f"Generating scenario {CASO_ID} with seed {SEMILLA}")
+
+    # 1. Políticas financieras
+    policies = [
+        {
+            "category": "transport",
+            "maximum_amount": rng.randint(100, 150),
+            "description": "Transporte relacionado con actividades laborales.",
+        },
+        {
+            "category": "food",
+            "maximum_amount": rng.randint(80, 120),
+            "description": "Alimentación durante actividades laborales.",
+        },
+        {
+            "category": "materials",
+            "maximum_amount": rng.randint(300, 400),
+            "description": "Compra de materiales necesarios para el trabajo.",
+        },
+    ]
+
+    for policy_data in policies:
+        db.add(ExpensePolicy(**policy_data))
+
+    # 2. Solicitudes de reembolso
+    expenses = [
+        Expense(
+            employee_name="Ana Torres",
+            category="transport",
+            declared_amount=85,
+            description="Taxi para reunión con cliente.",
+            status="pending",
+        ),
+        Expense(
+            employee_name="Luis Mendoza",
+            category="food",
+            declared_amount=120,
+            description="Almuerzo durante visita a cliente.",
+            status="pending",
+        ),
+        Expense(
+            employee_name="Carla Rojas",
+            category="materials",
+            declared_amount=350,
+            description="Compra de materiales para proyecto.",
+            status="pending",
+        ),
+        Expense(
+            employee_name="Ana Torres",
+            category="food",
+            declared_amount=95 + rng.randint(5, 25),
+            description="Cena durante actividad laboral.",
+            status="pending",
+        ),
+    ]
+
+    for expense in expenses:
+        db.add(expense)
+
+    db.commit()
+
+    print("Scenario generated successfully.")
+
+
+if __name__ == "__main__":
+    from app.database.connection import SessionLocal
 
     db = SessionLocal()
 
     try:
-        # Evita duplicar los registros al reiniciar el servidor
-        if db.query(Expense).count() > 0:
-            return
-
-        rng = random.Random(SEMILLA)
-
-        categories = [
-            ("Transporte", 200),
-            ("Alimentación", 150),
-            ("Materiales", 500),
-            ("Hospedaje", 700),
-        ]
-
-        employees = [
-            "Ana Torres",
-            "Carlos Mendoza",
-            "Lucía Ramírez",
-            "Diego Flores",
-            "María Sánchez",
-        ]
-
-        for index, employee in enumerate(employees):
-            category, base_limit = categories[index % len(categories)]
-
-            # La semilla modifica los importes del escenario
-            amount_declared = base_limit + rng.randint(20, 180)
-
-            # La semilla también modifica la diferencia del comprobante
-            discrepancy = rng.choice([0, 0, 15, 30, 50])
-            receipt_amount = amount_declared - discrepancy
-
-            # La semilla modifica la prioridad de cada solicitud
-            priority = rng.choice(["low", "medium", "high"])
-
-            expense = Expense(
-                employee_name=employee,
-                category=category,
-                amount_declared=amount_declared,
-                receipt_amount=receipt_amount,
-                description=f"Solicitud de reembolso de {category.lower()}",
-                status="pending",
-                priority=priority,
-            )
-
-            db.add(expense)
-
-        db.commit()
-
-        print(f"[{CASO_ID}] Escenario creado con SEMILLA={SEMILLA}")
-
+        generate_scenario(db)
     finally:
         db.close()
