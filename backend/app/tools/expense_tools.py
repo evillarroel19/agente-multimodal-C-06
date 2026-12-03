@@ -46,6 +46,8 @@ def consultar_solicitud_gasto(
             "declared_amount": expense.declared_amount,
             "description": expense.description,
             "status": expense.status,
+            "receipt_path": expense.receipt_path,
+            "audio_path": expense.audio_path,
         },
         "policy": {
             "category": policy.category,

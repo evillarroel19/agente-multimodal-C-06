@@ -47,7 +47,7 @@ def generate_scenario(db: Session):
     # 2. Solicitudes de reembolso
     expenses = [
         Expense(
-            employee_name="Ana Torres",
+            employee_name="Isaias Torres",
             category="transport",
             declared_amount=85,
             description="Taxi para reunión con cliente.",

@@ -2,7 +2,7 @@
 import json
 
 from app.tools.expense_tools import consultar_solicitud_gasto
-from app.services.analysis_service import analyze_evidence_mock
+from app.services.analysis_service import analyze_evidence_gemini
 from app.database.models import ExpenseAnalysis
 
 
@@ -20,9 +20,9 @@ def ejecutar_analisis(expense_id: int, db):
     policy = result["policy"]
 
     # 2. Ejecutar el análisis
-    analysis = analyze_evidence_mock(
-        expense=expense,
-        policy=policy
+    analysis = analyze_evidence_gemini(
+    expense=expense,
+    policy=policy
     )
 
     # 3. Guardar el resultado
@@ -36,7 +36,7 @@ def ejecutar_analisis(expense_id: int, db):
         ),
         recommendation=analysis.recommendation,
         confidence=analysis.confidence,
-        analysis_mode="mock",
+        analysis_mode="gemini",
         status="completed"
     )
 

@@ -1,6 +1,6 @@
 
 from fastapi import APIRouter
-
+from app.config import GEMINI_API_KEY, GEMINI_MODEL
 from app.config import (
     APP_NAME,
     APP_VERSION,
@@ -33,5 +33,6 @@ def application_info():
         "case_id": CASO_ID,
         "seed": SEMILLA,
         "ai_provider": "Google Gemini",
-        "ai_configured": False,
+        "ai_configured": bool(GEMINI_API_KEY),
+        "ai_model": GEMINI_MODEL,
     }
