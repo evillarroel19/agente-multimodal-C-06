@@ -19,3 +19,7 @@ dist/
 
 # IDE
 .vscode/
+
+# Base de datos y archivos de evidencia
+backend/data/*.db
+backend/data/evidence/
