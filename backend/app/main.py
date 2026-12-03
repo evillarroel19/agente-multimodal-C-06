@@ -1,36 +1,35 @@
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 
-from app.api.expenses import router as expenses_router
-from app.scenario.seed import initialize_scenario
+from app.api.health import router as health_router
+from app.config import APP_NAME, APP_VERSION, APP_DESCRIPTION, FRONTEND_URL
+
 
 app = FastAPI(
-    title="FinGuard AI",
-    description="AI-powered expense reimbursement review platform",
-    version="1.0.0"
+    title=APP_NAME,
+    version=APP_VERSION,
+    description=APP_DESCRIPTION,
 )
 
 
-@app.on_event("startup")
-def startup_event():
-    initialize_scenario()
+# Permite que React se comunique con FastAPI
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[FRONTEND_URL],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+# Registrar las rutas
+app.include_router(health_router)
 
 
 @app.get("/")
 def root():
     return {
-        "application": "FinGuard AI",
-        "case_id": "C-06",
-        "seed": 6529,
-        "message": "FinGuard AI API is running"
+        "message": "Welcome to FinGuard AI API",
+        "documentation": "/docs",
     }
-
-
-@app.get("/health")
-def health():
-    return {
-        "status": "healthy"
-    }
-
-
-app.include_router(expenses_router)
